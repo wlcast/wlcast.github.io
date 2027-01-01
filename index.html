@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>wlcast — Seamless WebRTC Rootless Wayland Window Streaming</title>
-  <meta name="description" content="Cast individual Linux Wayland/XWayland/X11 windows directly onto macOS, Windows, iOS, and Android as native floating windows over pure-Rust WebRTC." />
+  <title>wlcast — Seamless WebRTC &amp; iroh QUIC Rootless Wayland Window Streaming</title>
+  <meta name="description" content="Cast individual Linux Wayland/XWayland/X11 windows directly onto macOS, Windows, iOS, and Android as native floating windows over pure-Rust WebRTC and iroh QUIC." />
   <meta property="og:title" content="wlcast — Cast Linux windows, not whole desktops" />
-  <meta property="og:description" content="Seamless WebRTC rootless Wayland/XWayland/X11 multi-window streaming in pure Rust." />
+  <meta property="og:description" content="Seamless rootless Wayland/XWayland/X11 multi-window streaming over WebRTC and iroh QUIC in pure Rust." />
   <meta property="og:image" content="https://wlcast.github.io/assets/logo-512.png" />
   <meta property="og:url" content="https://wlcast.github.io/" />
   <meta name="theme-color" content="#0C0C15" />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="icon" type="image/x-icon" href="assets/wlcast.ico" />
   <link rel="apple-touch-icon" href="assets/logo-512.png" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -45,18 +45,18 @@
     <section class="hero container">
       <div class="pill">
         <span class="pill-dot"></span>
-        <span data-i18n="hero.badge">Pure Rust · WebRTC · Wayland / XWayland / X11</span>
+        <span data-i18n="hero.badge">Pure Rust · WebRTC + iroh QUIC · Wayland / XWayland / X11</span>
       </div>
       <h1 class="hero-title" data-i18n="hero.title">
         Cast Linux windows,<br />
         <span class="gradient-text">not whole desktops.</span>
       </h1>
       <p class="hero-sub" data-i18n="hero.sub">
-        <strong>wlcast</strong> streams individual remote Wayland, XWayland, and X11 application windows directly onto your local desktop as native floating windows — over a single SEI-synchronized WebRTC H.264 stream with zero libwebrtc bloat.
+        <strong>wlcast</strong> streams individual remote Wayland, XWayland, and X11 application windows directly onto your local desktop as native floating windows — over a single SEI-synchronized H.264 stream powered by pure-Rust WebRTC or iroh QUIC P2P/Relay.
       </p>
       <div class="hero-cta">
         <a class="btn-primary" href="#quickstart" data-i18n="hero.ctaStart">Get Started</a>
-        <a class="btn-secondary" href="https://github.com/wlcast/wlcast/releases" target="_blank" rel="noopener" data-i18n="hero.ctaReleases">Download Releases</a>
+        <a class="btn-secondary" href="https://github.com/wlcast/wlcast-client/releases" target="_blank" rel="noopener" data-i18n="hero.ctaReleases">Download Client</a>
         <a class="btn-ghost" href="https://github.com/wlcast/wlcast/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener" data-i18n="hero.ctaArch">Read Architecture →</a>
       </div>
 
@@ -114,9 +114,9 @@
                 <span class="pipe-pulse"></span>
               </div>
               <div class="pipe-pill">
-                <strong>str0m WebRTC</strong>
+                <strong>WebRTC · iroh QUIC</strong>
                 <span>H.264 Annex-B + SEI</span>
-                <span>dc-ctrl · dc-input<br />dc-pointer · dc-bulk</span>
+                <span>dc-ctrl · dc-input<br />QUIC streams · P2P/Relay</span>
               </div>
               <div class="pipe-line">
                 <span class="pipe-pulse delay"></span>
@@ -178,8 +178,8 @@
           <div class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
           </div>
-          <h3 data-i18n="feat.3.title">Pure Rust WebRTC (str0m)</h3>
-          <p data-i18n="feat.3.desc">Sans-I/O WebRTC via <code>str0m</code> with zero C++ libwebrtc dependency. Supports NVENC &amp; OpenH264 encoding, VideoToolbox &amp; Media Foundation hardware decode, and HTTPS + Bearer token signaling.</p>
+          <h3 data-i18n="feat.3.title">Dual-Stack WebRTC &amp; iroh QUIC</h3>
+          <p data-i18n="feat.3.desc">Sans-I/O WebRTC via <code>str0m</code> plus <code>iroh</code> QUIC P2P/Relay with zero-config <code>wlcast-iroh:</code> tickets. Supports NVENC &amp; OpenH264 encoding, VideoToolbox &amp; Media Foundation hardware decode, and Bearer token auth.</p>
         </article>
         <article class="card">
           <div class="card-icon" aria-hidden="true">
@@ -192,44 +192,48 @@
           <div class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
           </div>
-          <h3 data-i18n="feat.5.title">UniFFI Swift &amp; Kotlin Bindings</h3>
-          <p data-i18n="feat.5.desc"><code>wlcast-ffi</code> exposes <code>WlcastClient</code> and <code>WlcastEventHandler</code> with pre-matched <code>FfiLayoutSnapshot</code> callbacks and built-in <code>uniffi-bindgen</code> for Apple, Android, and desktop apps.</p>
+          <h3 data-i18n="feat.5.title">Apple XCFramework &amp; Android JNI</h3>
+          <p data-i18n="feat.5.desc"><code>wlcast-ffi</code> exposes <code>WlcastClient</code> and <code>WlcastEventHandler</code> with pre-matched <code>FfiLayoutSnapshot</code> callbacks, shipping ready-to-use SwiftPM <code>WlcastFFI.xcframework</code> and Android <code>jniLibs</code> + Kotlin SDKs.</p>
         </article>
         <article class="card">
           <div class="card-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9l2.5 2.5L7 14M12 14h5"/></svg>
           </div>
-          <h3 data-i18n="feat.6.title">GPU / CPU Dual Renderer CLI</h3>
-          <p data-i18n="feat.6.desc">The bundled <code>wlcast</code> CLI runs on Windows, macOS, and Linux with zero-copy <code>wgpu</code> YUV-to-RGB shaders and automatic fallback to <code>softbuffer</code> CPU rendering on headless or VM displays.</p>
+          <h3 data-i18n="feat.6.title">Clean 3-Repo Architecture</h3>
+          <p data-i18n="feat.6.desc">Unidirectional split across <code>wlcast</code> (core &amp; mobile SDKs), <code>wlcast-server</code> (Linux Wayland/X11 host), and <code>wlcast-client</code> (Windows/macOS/Linux desktop app with <code>wgpu</code> &amp; <code>softbuffer</code> fallback).</p>
         </article>
       </div>
     </section>
 
-    <!-- Workspace Architecture -->
+    <!-- Layered Architecture -->
     <section id="architecture" class="section container">
       <div class="section-head">
-        <span class="eyebrow" data-i18n="arch.eyebrow">WORKSPACE ARCHITECTURE</span>
-        <h2 data-i18n="arch.title">Clean layered crates from wire protocol to native apps</h2>
+        <span class="eyebrow" data-i18n="arch.eyebrow">LAYERED ARCHITECTURE</span>
+        <h2 data-i18n="arch.title">Clean unidirectional layers from wire protocol to native apps</h2>
       </div>
       <div class="crate-stack">
         <div class="crate-row">
-          <a class="crate-card" href="https://github.com/wlcast/wlcast/tree/main/crates/cli" target="_blank" rel="noopener">
-            <div class="crate-top"><span class="crate-name">wlcast-cli</span><span class="crate-tag">binary: wlcast</span></div>
-            <p data-i18n="arch.cli">Cross-platform desktop CLI built on <code>wlcast-core</code> + <code>winit</code> + <code>wgpu</code>/<code>softbuffer</code>.</p>
+          <a class="crate-card" href="https://github.com/wlcast/wlcast-client" target="_blank" rel="noopener">
+            <div class="crate-top"><span class="crate-name">wlcast-client</span><span class="crate-tag">repo · Desktop App</span></div>
+            <p data-i18n="arch.cli">Cross-platform desktop client built on <code>wlcast-core</code> + <code>winit</code> + <code>wgpu</code>/<code>softbuffer</code>.</p>
           </a>
           <a class="crate-card highlight" href="https://github.com/wlcast/wlcast/tree/main/crates/ffi" target="_blank" rel="noopener">
-            <div class="crate-top"><span class="crate-name">wlcast-ffi</span><span class="crate-tag">UniFFI · Swift / Kotlin</span></div>
-            <p data-i18n="arch.ffi">Zero-GUI <code>rlib</code>/<code>cdylib</code>/<code>staticlib</code> bindings with <code>WlcastClient</code>, <code>WlcastEventHandler</code>, and <code>uniffi-bindgen</code>.</p>
+            <div class="crate-top"><span class="crate-name">wlcast-ffi</span><span class="crate-tag">XCFramework · Android JNI</span></div>
+            <p data-i18n="arch.ffi">Zero-GUI <code>rlib</code>/<code>cdylib</code>/<code>staticlib</code> bindings with <code>WlcastClient</code>, SwiftPM package, and Kotlin JNI SDK.</p>
           </a>
-          <a class="crate-card" href="https://github.com/wlcast/wlcast/tree/main/crates/server" target="_blank" rel="noopener">
-            <div class="crate-top"><span class="crate-name">wlcast-server</span><span class="crate-tag">Linux Host</span></div>
-            <p data-i18n="arch.server">Headless Wayland / XWayland / X11 / Demo compositor, NVENC &amp; OpenH264 encoder, HTTPS signaling.</p>
+          <a class="crate-card" href="https://github.com/wlcast/wlcast-server" target="_blank" rel="noopener">
+            <div class="crate-top"><span class="crate-name">wlcast-server</span><span class="crate-tag">repo · Linux Host</span></div>
+            <p data-i18n="arch.server">Headless Wayland / XWayland / X11 / Demo compositor, NVENC &amp; OpenH264 encoder, WebRTC + <code>--iroh</code>.</p>
           </a>
         </div>
-        <div class="crate-row two">
+        <div class="crate-row">
           <a class="crate-card highlight" href="https://github.com/wlcast/wlcast/tree/main/crates/core" target="_blank" rel="noopener">
             <div class="crate-top"><span class="crate-name">wlcast-core</span><span class="crate-tag">Headless Engine</span></div>
-            <p data-i18n="arch.core">WebRTC transport, optional <code>audio</code> feature, <code>EncodedAnnexB</code> / <code>RawPcmu</code> passthrough, and <code>SessionState</code>.</p>
+            <p data-i18n="arch.core">WebRTC &amp; iroh dual-stack client engine, optional <code>audio</code>, <code>EncodedAnnexB</code> passthrough, and <code>SessionState</code>.</p>
+          </a>
+          <a class="crate-card highlight" href="https://github.com/wlcast/wlcast/tree/main/crates/transport" target="_blank" rel="noopener">
+            <div class="crate-top"><span class="crate-name">wlcast-transport</span><span class="crate-tag">QUIC P2P / Relay</span></div>
+            <p data-i18n="arch.transport"><code>ServerTransport</code> trait with <code>iroh</code> QUIC backend (bi-stream control, per-frame video uni-streams, datagram audio, tickets).</p>
           </a>
           <a class="crate-card" href="https://github.com/wlcast/wlcast/tree/main/crates/atlas" target="_blank" rel="noopener">
             <div class="crate-top"><span class="crate-name">wlcast-atlas</span><span class="crate-tag">Allocator</span></div>
@@ -253,30 +257,28 @@
       </div>
       <div class="code-shell">
         <div class="code-tabs" role="tablist">
-          <button class="tab active" data-tab="run" role="tab" aria-selected="true" data-i18n="qs.tabRun">Server &amp; CLI</button>
-          <button class="tab" data-tab="ffi" role="tab" aria-selected="false" data-i18n="qs.tabFfi">UniFFI Bindings</button>
+          <button class="tab active" data-tab="run" role="tab" aria-selected="true" data-i18n="qs.tabRun">Server &amp; Client</button>
+          <button class="tab" data-tab="ffi" role="tab" aria-selected="false" data-i18n="qs.tabFfi">Mobile SDKs</button>
           <button class="tab" data-tab="test" role="tab" aria-selected="false" data-i18n="qs.tabTest">Test &amp; Verify</button>
           <button class="copy-btn" id="copy-code" type="button" data-i18n="qs.copy">Copy</button>
         </div>
-        <pre class="code-pane active" data-pane="run"><code># 1. Start headless Wayland / Demo server on Linux
-cargo run -p wlcast-server -- --listen 0.0.0.0:8080 --fps 30
+        <pre class="code-pane active" data-pane="run"><code># 1. Start headless Wayland / Demo server on Linux (WebRTC + iroh QUIC P2P/Relay)
+git clone https://github.com/wlcast/wlcast-server &amp;&amp; cd wlcast-server
+cargo run --release -- --listen 0.0.0.0:8080 --iroh --fps 30
 
-# 2. Connect with the cross-platform CLI client (auto GPU -&gt; CPU fallback)
-cargo run -p wlcast-cli -- --server http://127.0.0.1:8080
+# 2. Connect with the cross-platform desktop client (HTTP URL or wlcast-iroh: ticket)
+git clone https://github.com/wlcast/wlcast-client &amp;&amp; cd wlcast-client
+cargo run --release -- --server http://127.0.0.1:8080
+cargo run --release -- --server wlcast-iroh:&lt;ticket&gt;</code></pre>
+        <pre class="code-pane" data-pane="ffi"><code># Clone the core/SDK repo
+git clone https://github.com/wlcast/wlcast &amp;&amp; cd wlcast
 
-# Or force CPU software rendering (no GPU required)
-cargo run -p wlcast-cli -- --server http://127.0.0.1:8080 --software</code></pre>
-        <pre class="code-pane" data-pane="ffi"><code># Build wlcast-ffi dynamic library (zero GUI / zero cpal)
-cargo build -p wlcast-ffi
+# Package Apple XCFramework (macOS arm64 + iOS arm64 + iOS Simulator) + SwiftPM
+bash scripts/build-apple-xcframework.sh dist
 
-# Generate Swift bindings (macOS / iOS / iPadOS)
-cargo run -p wlcast-ffi --features bindgen-cli --bin uniffi-bindgen -- generate \
-  --library target/debug/libwlcast_ffi.so --language swift --out-dir target/uniffi-swift
-
-# Generate Kotlin bindings (Android)
-cargo run -p wlcast-ffi --features bindgen-cli --bin uniffi-bindgen -- generate \
-  --library target/debug/libwlcast_ffi.so --language kotlin --out-dir target/uniffi-kotlin</code></pre>
-        <pre class="code-pane" data-pane="test"><code># Run all unit tests + real WebRTC E2E integration tests across the workspace
+# Package Android JNI (arm64-v8a + x86_64) + Kotlin bindings
+bash scripts/build-android-sdk.sh dist</code></pre>
+        <pre class="code-pane" data-pane="test"><code># Core SDK workspace (proto, atlas, transport, core, ffi + iroh E2E)
 cargo test --workspace
 
 # Verify headless wlcast-core compiles with zero system audio dependencies
@@ -294,17 +296,27 @@ cargo check -p wlcast-core --no-default-features</code></pre>
         <a class="eco-card live" href="https://github.com/wlcast/wlcast" target="_blank" rel="noopener">
           <div class="eco-status live" data-i18n="eco.live">Live</div>
           <h3>wlcast / wlcast</h3>
-          <p data-i18n="eco.coreDesc">Core Rust workspace: server, protocol, atlas, headless <code>wlcast-core</code>, UniFFI <code>wlcast-ffi</code>, and desktop CLI.</p>
+          <p data-i18n="eco.coreDesc">Core Rust SDK: <code>proto</code>, <code>atlas</code>, <code>transport</code> (iroh), headless <code>core</code>, and <code>ffi</code> (Apple XCFramework &amp; Android JNI).</p>
+        </a>
+        <a class="eco-card live" href="https://github.com/wlcast/wlcast-server" target="_blank" rel="noopener">
+          <div class="eco-status live" data-i18n="eco.live">Live</div>
+          <h3>wlcast / wlcast-server</h3>
+          <p data-i18n="eco.serverDesc">Linux headless Wayland / XWayland / X11 compositor &amp; encoder with WebRTC and <code>iroh</code> QUIC P2P/Relay.</p>
+        </a>
+        <a class="eco-card live" href="https://github.com/wlcast/wlcast-client" target="_blank" rel="noopener">
+          <div class="eco-status live" data-i18n="eco.live">Live</div>
+          <h3>wlcast / wlcast-client</h3>
+          <p data-i18n="eco.clientDesc">Cross-platform desktop client for Windows, macOS &amp; Linux with <code>wgpu</code> GPU rendering and CPU fallback.</p>
         </a>
         <div class="eco-card planned">
           <div class="eco-status" data-i18n="eco.next">Planned</div>
           <h3>wlcast-apple</h3>
-          <p data-i18n="eco.appleDesc">Native macOS, iOS &amp; iPadOS client in Swift + Metal + VideoToolbox, consuming zero-copy H.264 via <code>wlcast-ffi</code>.</p>
+          <p data-i18n="eco.appleDesc">Native macOS, iOS &amp; iPadOS client in SwiftUI + Metal + VideoToolbox, consuming <code>WlcastFFI.xcframework</code>.</p>
         </div>
         <div class="eco-card planned">
           <div class="eco-status" data-i18n="eco.next">Planned</div>
           <h3>wlcast-android</h3>
-          <p data-i18n="eco.androidDesc">Native Android &amp; tablet client in Kotlin + MediaCodec Surface decoding over <code>wlcast-ffi</code>.</p>
+          <p data-i18n="eco.androidDesc">Native Android &amp; tablet client in Kotlin + Jetpack Compose + MediaCodec Surface over Android JNI SDK.</p>
         </div>
         <div class="eco-card planned">
           <div class="eco-status" data-i18n="eco.next">Planned</div>
@@ -322,12 +334,13 @@ cargo check -p wlcast-core --no-default-features</code></pre>
     </div>
     <div class="footer-links">
       <a href="https://github.com/wlcast" target="_blank" rel="noopener">Organization</a>
-      <a href="https://github.com/wlcast/wlcast" target="_blank" rel="noopener">Repository</a>
-      <a href="https://github.com/wlcast/wlcast/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/wlcast/wlcast" target="_blank" rel="noopener">Core &amp; SDK</a>
+      <a href="https://github.com/wlcast/wlcast-server" target="_blank" rel="noopener">Server</a>
+      <a href="https://github.com/wlcast/wlcast-client" target="_blank" rel="noopener">Client</a>
       <a href="https://github.com/wlcast/wlcast/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
     </div>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
