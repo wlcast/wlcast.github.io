@@ -11,8 +11,8 @@
       "hero.ctaStart": "Get Started",
       "hero.ctaReleases": "Download Releases",
       "hero.ctaArch": "Read Architecture →",
-      "demo.tabVideo": "Live Video Demo",
-      "demo.tabSandbox": "Interactive Sandbox",
+      "demo.tabVideo": "Video",
+      "demo.tabSandbox": "Interactive",
       "demo.pause": "Pause",
       "demo.play": "Play",
       "demo.caption": "Click any window to inspect SlackShelf Atlas slot ↔ native window sync",
@@ -67,13 +67,13 @@
       "hero.ctaStart": "快速上手",
       "hero.ctaReleases": "下载预编译版",
       "hero.ctaArch": "阅读架构文档 →",
-      "demo.tabVideo": "动态演示视频",
-      "demo.tabSandbox": "交互式沙盒",
+      "demo.tabVideo": "视频演示",
+      "demo.tabSandbox": "交互体验",
       "demo.pause": "暂停",
       "demo.play": "播放",
       "demo.caption": "点击任意窗口，观察 SlackShelf Atlas 槽位与本地原生浮窗的帧同步关系",
       "demo.server": "无头 Wayland 合成器 + SlackShelf Atlas",
-      "demo.client": "本地原生浮窗（macOS / Win / iOS / Android）",
+      "demo.client": "本地原生浮窗",
       "feat.eyebrow": "为什么选择 WLCAST",
       "feat.title": "从第一性原理打造的无界多窗流式引擎",
       "feat.1.title": "真正无根多窗体验",
@@ -148,28 +148,28 @@
 
   let wasPlayingBeforeSandbox = false;
 
-  function videoEpochAt(sec) {
-    if (sec >= 9.6) return 42;
-    if (sec >= 7.3) return 45;
-    if (sec >= 5.0) return 44;
-    if (sec >= 2.6) return 43;
-    return 42;
-  }
-
   function syncPlayLabel() {
     if (!video || !videoToggle) return;
     videoToggle.textContent = video.paused ? i18n[lang]["demo.play"] : i18n[lang]["demo.pause"];
   }
 
   if (video && prefersReducedMotion) {
+    video.autoplay = false;
     video.pause();
   }
   syncPlayLabel();
 
+  function playVideo() {
+    video.play().catch((error) => {
+      if (error.name !== "AbortError") console.warn("Demo playback failed", error);
+      syncPlayLabel();
+    });
+  }
+
   if (videoToggle && video) {
     videoToggle.addEventListener("click", () => {
       if (video.paused) {
-        video.play().catch(() => {});
+        playVideo();
       } else {
         video.pause();
       }
@@ -188,31 +188,28 @@
 
   stageTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("active")) return;
-      const target = btn.getAttribute("data-stage");
+      if (btn.getAttribute("aria-pressed") === "true") return;
+      const target = btn.getAttribute("aria-controls");
       stageTabs.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
+        b.setAttribute("aria-pressed", String(b === btn));
       });
       stagePanes.forEach((p) => {
-        p.classList.toggle("active", p.getAttribute("data-stage-pane") === target);
+        p.hidden = p.id !== target;
       });
-      const isVideo = target === "video";
-      if (videoToggle) videoToggle.style.display = isVideo ? "" : "none";
-      if (videoSpeed) videoSpeed.style.display = isVideo ? "" : "none";
+      const isVideo = target === "video-view";
+      videoToggle.hidden = !isVideo;
+      videoSpeed.hidden = !isVideo;
+      document.querySelector(".epoch-badge").hidden = isVideo;
 
       if (isVideo) {
         if (video) {
-          epochEl.textContent = `#${videoEpochAt(video.currentTime)}`;
           if (wasPlayingBeforeSandbox && !prefersReducedMotion) {
-            video.play().catch(() => {});
+            playVideo();
           }
           wasPlayingBeforeSandbox = false;
           syncPlayLabel();
         }
       } else {
-        epochEl.textContent = `#${epoch}`;
         if (video) {
           wasPlayingBeforeSandbox = !video.paused;
           if (!video.paused) video.pause();
@@ -220,15 +217,6 @@
       }
     });
   });
-
-  // Sync SEI epoch badge with video timestamp when video is active
-  if (video) {
-    video.addEventListener("timeupdate", () => {
-      if (document.querySelector('.stage-pane[data-stage-pane="video"].active')) {
-        epochEl.textContent = `#${videoEpochAt(video.currentTime)}`;
-      }
-    });
-  }
 
   // Interactive Atlas <-> Native Window sync
   function focusWin(id) {
