@@ -146,6 +146,16 @@
   const videoSpeed = document.getElementById("video-speed");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  let wasPlayingBeforeSandbox = false;
+
+  function videoEpochAt(sec) {
+    if (sec >= 9.6) return 42;
+    if (sec >= 7.3) return 45;
+    if (sec >= 5.0) return 44;
+    if (sec >= 2.6) return 43;
+    return 42;
+  }
+
   function syncPlayLabel() {
     if (!video || !videoToggle) return;
     videoToggle.textContent = video.paused ? i18n[lang]["demo.play"] : i18n[lang]["demo.pause"];
@@ -153,8 +163,8 @@
 
   if (video && prefersReducedMotion) {
     video.pause();
-    syncPlayLabel();
   }
+  syncPlayLabel();
 
   if (videoToggle && video) {
     videoToggle.addEventListener("click", () => {
@@ -178,6 +188,7 @@
 
   stageTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (btn.classList.contains("active")) return;
       const target = btn.getAttribute("data-stage");
       stageTabs.forEach((b) => {
         const active = b === btn;
@@ -190,20 +201,31 @@
       const isVideo = target === "video";
       if (videoToggle) videoToggle.style.display = isVideo ? "" : "none";
       if (videoSpeed) videoSpeed.style.display = isVideo ? "" : "none";
+
+      if (isVideo) {
+        if (video) {
+          epochEl.textContent = `#${videoEpochAt(video.currentTime)}`;
+          if (wasPlayingBeforeSandbox && !prefersReducedMotion) {
+            video.play().catch(() => {});
+          }
+          wasPlayingBeforeSandbox = false;
+          syncPlayLabel();
+        }
+      } else {
+        epochEl.textContent = `#${epoch}`;
+        if (video) {
+          wasPlayingBeforeSandbox = !video.paused;
+          if (!video.paused) video.pause();
+        }
+      }
     });
   });
 
   // Sync SEI epoch badge with video timestamp when video is active
   if (video) {
     video.addEventListener("timeupdate", () => {
-      const sec = video.currentTime;
-      let nextEpoch = 42;
-      if (sec >= 2.6) nextEpoch = 43;
-      if (sec >= 5.0) nextEpoch = 44;
-      if (sec >= 7.3) nextEpoch = 45;
-      if (sec >= 9.6) nextEpoch = 42;
       if (document.querySelector('.stage-pane[data-stage-pane="video"].active')) {
-        epochEl.textContent = `#${nextEpoch}`;
+        epochEl.textContent = `#${videoEpochAt(video.currentTime)}`;
       }
     });
   }
@@ -228,8 +250,16 @@
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            io.unobserve(entry.target);
+            const el = entry.target;
+            el.classList.add("is-visible");
+            const onEnd = (ev) => {
+              if (ev.propertyName === "opacity") {
+                el.classList.remove("reveal", "is-visible");
+                el.removeEventListener("transitionend", onEnd);
+              }
+            };
+            el.addEventListener("transitionend", onEnd);
+            io.unobserve(el);
           }
         });
       },
