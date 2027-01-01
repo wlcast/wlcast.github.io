@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 136 416 248" role="img" aria-label="wlcast mark">
+  <defs>
+    <linearGradient id="wlcast-mark-fold" x1=".4" y1="0" x2=".6" y2="1">
+      <stop stop-color="#81FFF4"/>
+      <stop offset=".56" stop-color="#28D9C2"/>
+      <stop offset="1" stop-color="#007269"/>
+    </linearGradient>
+    <linearGradient id="wlcast-mark-rise" x1=".65" y1="0" x2=".35" y2="1">
+      <stop stop-color="#C9FF87"/>
+      <stop offset="1" stop-color="#52F0CB"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#wlcast-mark-fold)" d="M57 146H133L212 374H136ZM217 146H293L372 374H296Z"/>
+  <path fill="url(#wlcast-mark-rise)" d="M136 374 217 146H293L212 374ZM296 374 350 222H426L372 374Z"/>
+  <path fill="#C9FF87" d="M358 200 377 146H453L434 200Z"/>
+</svg>
