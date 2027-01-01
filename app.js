@@ -11,6 +11,10 @@
       "hero.ctaStart": "Get Started",
       "hero.ctaReleases": "Download Releases",
       "hero.ctaArch": "Read Architecture →",
+      "demo.tabVideo": "Live Video Demo",
+      "demo.tabSandbox": "Interactive Sandbox",
+      "demo.pause": "Pause",
+      "demo.play": "Play",
       "demo.caption": "Click any window to inspect SlackShelf Atlas slot ↔ native window sync",
       "demo.server": "Headless Wayland + SlackShelf Atlas",
       "demo.client": "Native Floating Windows",
@@ -63,6 +67,10 @@
       "hero.ctaStart": "快速上手",
       "hero.ctaReleases": "下载预编译版",
       "hero.ctaArch": "阅读架构文档 →",
+      "demo.tabVideo": "动态演示视频",
+      "demo.tabSandbox": "交互式沙盒",
+      "demo.pause": "暂停",
+      "demo.play": "播放",
       "demo.caption": "点击任意窗口，观察 SlackShelf Atlas 槽位与本地原生浮窗的帧同步关系",
       "demo.server": "无头 Wayland 合成器 + SlackShelf Atlas",
       "demo.client": "本地原生浮窗（macOS / Win / iOS / Android）",
@@ -121,13 +129,86 @@
     });
   }
 
-  langBtn.addEventListener("click", () => applyLang(lang === "en" ? "zh" : "en"));
+  langBtn.addEventListener("click", () => {
+    applyLang(lang === "en" ? "zh" : "en");
+    syncPlayLabel();
+  });
 
-  // Interactive Atlas <-> Native Window sync
   let epoch = 42;
   const epochEl = document.getElementById("epoch-val");
   const winEls = document.querySelectorAll("[data-win]");
 
+  // Stage switcher (Video Demo <-> Interactive Sandbox)
+  const stageTabs = document.querySelectorAll(".stage-tab");
+  const stagePanes = document.querySelectorAll(".stage-pane");
+  const video = document.getElementById("demo-video");
+  const videoToggle = document.getElementById("video-toggle");
+  const videoSpeed = document.getElementById("video-speed");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function syncPlayLabel() {
+    if (!video || !videoToggle) return;
+    videoToggle.textContent = video.paused ? i18n[lang]["demo.play"] : i18n[lang]["demo.pause"];
+  }
+
+  if (video && prefersReducedMotion) {
+    video.pause();
+    syncPlayLabel();
+  }
+
+  if (videoToggle && video) {
+    videoToggle.addEventListener("click", () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      syncPlayLabel();
+    });
+    video.addEventListener("play", syncPlayLabel);
+    video.addEventListener("pause", syncPlayLabel);
+  }
+
+  if (videoSpeed && video) {
+    videoSpeed.addEventListener("click", () => {
+      video.playbackRate = video.playbackRate === 1 ? 0.5 : 1;
+      videoSpeed.textContent = video.playbackRate === 1 ? "1×" : "0.5×";
+    });
+  }
+
+  stageTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-stage");
+      stageTabs.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      stagePanes.forEach((p) => {
+        p.classList.toggle("active", p.getAttribute("data-stage-pane") === target);
+      });
+      const isVideo = target === "video";
+      if (videoToggle) videoToggle.style.display = isVideo ? "" : "none";
+      if (videoSpeed) videoSpeed.style.display = isVideo ? "" : "none";
+    });
+  });
+
+  // Sync SEI epoch badge with video timestamp when video is active
+  if (video) {
+    video.addEventListener("timeupdate", () => {
+      const sec = video.currentTime;
+      let nextEpoch = 42;
+      if (sec >= 2.6) nextEpoch = 43;
+      if (sec >= 5.0) nextEpoch = 44;
+      if (sec >= 7.3) nextEpoch = 45;
+      if (sec >= 9.6) nextEpoch = 42;
+      if (document.querySelector('.stage-pane[data-stage-pane="video"].active')) {
+        epochEl.textContent = `#${nextEpoch}`;
+      }
+    });
+  }
+
+  // Interactive Atlas <-> Native Window sync
   function focusWin(id) {
     epoch += 1;
     epochEl.textContent = `#${epoch}`;
@@ -139,6 +220,26 @@
   winEls.forEach((el) => {
     el.addEventListener("click", () => focusWin(el.getAttribute("data-win")));
   });
+
+  // Scroll reveal for cards & sections
+  const revealTargets = document.querySelectorAll(".card, .crate-card, .eco-card, .code-shell");
+  if ("IntersectionObserver" in window && !prefersReducedMotion) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealTargets.forEach((el) => {
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
 
   // Quick Start tabs + Copy
   const tabs = document.querySelectorAll(".tab");
